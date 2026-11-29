@@ -48,6 +48,10 @@ lerna-debug.log*
 .vscode/
 .idea/
 *.suo
+
+# Local Uploads
+backend/uploads/
+uploads/
 *.ntvs*
 *.njsproj
 *.sln

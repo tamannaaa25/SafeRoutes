@@ -1,56 +1,59 @@
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap');
 
 :root {
-  
   --font-sans: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
 
-  
-  --bg-primary: #f8fafc;
-  --bg-card: #ffffff;
-  --bg-subtle: #f1f5f9;
+  /* SafeRoutes 2.0 Premium SaaS Design System */
+  --bg-primary: #F4F7FB;
+  --bg-card: #FFFFFF;
+  --bg-subtle: #EDF2F7;
 
-  
-  --sidebar-bg: #0f172a;
-  --sidebar-border: #1e293b;
-  --sidebar-hover: #1e293b;
-  --sidebar-text: #94a3b8;
-  --sidebar-text-bright: #f8fafc;
-  --sidebar-active-bg: #1e293b;
-  --sidebar-active-text: #ffffff;
-  --sidebar-active-border: #38bdf8;
+  /* Primary Navy (#101D35) & Sidebar */
+  --sidebar-bg: #101D35;
+  --sidebar-border: #1E2D4A;
+  --sidebar-hover: #192846;
+  --sidebar-text: #94A3B8;
+  --sidebar-text-bright: #F8FAFC;
+  --sidebar-active-bg: #1C3058;
+  --sidebar-active-text: #FFFFFF;
+  --sidebar-active-border: #2563EB;
 
-  
-  --text-primary: #0f172a;
-  --text-secondary: #475569;
-  --text-muted: #64748b;
-  --border-color: #e2e8f0;
-  --border-light: #f1f5f9;
+  /* Typography */
+  --text-primary: #17243A;
+  --text-secondary: #64748B;
+  --text-muted: #94A3B8;
+  --border-color: #E2E8F0;
+  --border-light: #F1F5F9;
 
-  
-  --blue-primary: #2563eb;
-  --blue-hover: #1d4ed8;
-  --blue-subtle: #eff6ff;
-  --blue-border: #dbeafe;
+  /* Primary Blue (#2563EB) */
+  --blue-primary: #2563EB;
+  --blue-hover: #1D4ED8;
+  --blue-subtle: #EFF6FF;
+  --blue-border: #DBEAFE;
 
-  
-  --color-success: #16a34a;
-  --color-success-bg: #f0fdf4;
-  --color-warning: #d97706;
-  --color-warning-bg: #fefce8;
-  --color-danger: #dc2626;
-  --color-danger-bg: #fef2f2;
-  --color-info: #0284c7;
-  --color-info-bg: #f0f9ff;
+  /* Semantic Feedback Palette */
+  --color-success: #059669;
+  --color-success-bg: #ECFDF5;
+  --color-warning: #D97706;
+  --color-warning-bg: #FFFBEB;
+  --color-emergency: #DC2626;
+  --color-danger: #DC2626;
+  --color-danger-bg: #FEF2F2;
+  --color-info: #0284C7;
+  --color-info-bg: #F0F9FF;
 
-  
-  --card-padding: 16px;
+  /* Spacing & Radii */
+  --card-padding: 20px;
   --radius-xs: 4px;
   --radius-sm: 6px;
-  --radius-md: 8px;
-  --shadow-flat: 0 1px 2px 0 rgba(0, 0, 0, 0.04);
-  --shadow-dropdown: 0 4px 6px -1px rgba(0, 0, 0, 0.08), 0 2px 4px -2px rgba(0, 0, 0, 0.04);
+  --radius-md: 10px;
+  --radius-lg: 14px;
+  --shadow-flat: 0 1px 3px 0 rgba(16, 29, 53, 0.04), 0 1px 2px -1px rgba(16, 29, 53, 0.02);
+  --shadow-card: 0 1px 3px 0 rgba(16, 29, 53, 0.06), 0 1px 2px 0 rgba(16, 29, 53, 0.04);
+  --shadow-hover: 0 4px 12px 0 rgba(16, 29, 53, 0.08), 0 2px 4px 0 rgba(16, 29, 53, 0.04);
+  --shadow-dropdown: 0 10px 15px -3px rgba(16, 29, 53, 0.1), 0 4px 6px -4px rgba(16, 29, 53, 0.05);
 
-  --sidebar-width: 240px;
+  --sidebar-width: 260px;
 }
 
 * {
@@ -60,6 +63,9 @@
 }
 
 body {
+  margin: 0;
+  padding: 0;
+  overflow-x: hidden;
   font-family: var(--font-sans);
   font-weight: 400;
   font-size: 0.8125rem;
@@ -71,13 +77,16 @@ body {
   font-feature-settings: 'cv02', 'cv03', 'cv04', 'cv11';
 }
 
+.dashboard-layout,
 .app-layout {
   display: flex;
   min-height: 100vh;
+  width: 100%;
   background-color: var(--bg-primary);
 }
 
 .sidebar {
+  width: 260px;
   width: var(--sidebar-width);
   background-color: var(--sidebar-bg);
   color: var(--sidebar-text);
@@ -90,6 +99,24 @@ body {
   z-index: 100;
   flex-shrink: 0;
   transition: transform 0.2s ease;
+}
+
+.main-content,
+.main-wrapper {
+  flex: 1;
+  min-width: 0;
+  width: calc(100% - 260px);
+  display: flex;
+  flex-direction: column;
+  background-color: var(--bg-primary);
+}
+
+.dashboard-container {
+  width: 100%;
+  max-width: 1600px;
+  margin: 0;
+  padding: 24px 32px;
+  box-sizing: border-box;
 }
 
 .sidebar-header {
@@ -1076,8 +1103,10 @@ body {
     top: 0;
     left: 0;
     bottom: 0;
+    width: 260px;
     transform: translateX(-100%);
     box-shadow: var(--shadow-dropdown);
+    z-index: 1000;
   }
 
   .sidebar.sidebar-open {
@@ -1103,6 +1132,16 @@ body {
     display: flex;
   }
 
+  .main-content,
+  .main-wrapper {
+    width: 100%;
+  }
+
+  .dashboard-container {
+    padding: 20px 24px;
+    max-width: 100%;
+  }
+
   .stat-cards-grid {
     grid-template-columns: repeat(2, 1fr);
   }
@@ -1117,6 +1156,11 @@ body {
 }
 
 @media (max-width: 640px) {
+  .dashboard-container {
+    padding: 16px 14px;
+    max-width: 100%;
+  }
+
   .action-bar {
     padding: 8px 12px;
   }
@@ -2212,3 +2256,206 @@ body {
     transform: rotate(360deg);
   }
 }
+
+/* Pulsating SOS Emergency Ring Animation */
+@keyframes sos-pulse-ring {
+  0% {
+    transform: scale(0.95);
+    box-shadow: 0 0 0 0 rgba(220, 38, 38, 0.7);
+  }
+  70% {
+    transform: scale(1);
+    box-shadow: 0 0 0 14px rgba(220, 38, 38, 0);
+  }
+  100% {
+    transform: scale(0.95);
+    box-shadow: 0 0 0 0 rgba(220, 38, 38, 0);
+  }
+}
+
+@keyframes beacon-glow {
+  0%, 100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.4;
+    transform: scale(0.85);
+  }
+}
+
+.sos-pulsing-beacon {
+  animation: sos-pulse-ring 2s infinite cubic-bezier(0.4, 0, 0.6, 1);
+}
+
+.beacon-dot {
+  animation: beacon-glow 1.5s ease-in-out infinite;
+}
+
+/* Modern SaaS Card Utilities */
+.saas-card {
+  background: #FFFFFF;
+  border: 1px solid #E2E8F0;
+  border-radius: 10px;
+  box-shadow: 0 1px 3px 0 rgba(16, 29, 53, 0.04), 0 1px 2px -1px rgba(16, 29, 53, 0.02);
+  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.saas-card:hover {
+  border-color: #CBD5E1;
+  box-shadow: 0 4px 12px 0 rgba(16, 29, 53, 0.06);
+}
+
+.saas-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 8px;
+  border-radius: 6px;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1;
+}
+
+.saas-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+}
+
+.saas-table th {
+  padding: 10px 14px;
+  text-align: left;
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: #64748B;
+  background: #F8FAFC;
+  border-bottom: 1px solid #E2E8F0;
+}
+
+.saas-table td {
+  padding: 12px 14px;
+  border-bottom: 1px solid #F1F5F9;
+  color: #17243A;
+  vertical-align: middle;
+}
+
+.saas-table tr:hover td {
+  background-color: #F8FAFC;
+}
+
+/* =====================================================================
+   SafeRoutes 2.0 KPI Cards CSS Grid System & Responsive Layout System
+   - Desktop: 3 or 4 columns depending on available width
+   - Tablet: 2 columns
+   - Mobile: 1 column
+   - Cards have equal heights and consistent spacing
+   - Dashboard container occupies full width up to 1600px, left-aligned, no narrow centered column
+   ===================================================================== */
+.kpi-grid,
+.kpi-cards-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 16px;
+  margin-bottom: 24px;
+  width: 100%;
+}
+
+.kpi-grid-3 {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+  margin-bottom: 24px;
+  width: 100%;
+}
+
+.kpi-grid-6 {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+  margin-bottom: 24px;
+  width: 100%;
+}
+
+@media (min-width: 1600px) {
+  .kpi-grid-6 {
+    grid-template-columns: repeat(6, 1fr);
+  }
+}
+
+@media (max-width: 1366px) {
+  .kpi-grid,
+  .kpi-cards-grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+@media (max-width: 1024px) {
+  .kpi-grid,
+  .kpi-cards-grid,
+  .kpi-grid-3,
+  .kpi-grid-6 {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 14px;
+  }
+}
+
+@media (max-width: 640px) {
+  .kpi-grid,
+  .kpi-cards-grid,
+  .kpi-grid-3,
+  .kpi-grid-6 {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+}
+
+.kpi-grid > *,
+.kpi-cards-grid > *,
+.kpi-grid-3 > *,
+.kpi-grid-6 > * {
+  min-height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+/* Responsive Split Layout Grids */
+.split-layout-grid,
+.command-centre-grid,
+.cad-layout-grid {
+  display: grid;
+  gap: 20px;
+  width: 100%;
+}
+
+.split-layout-grid {
+  grid-template-columns: minmax(320px, 1.2fr) 1fr;
+}
+
+.cad-layout-grid {
+  grid-template-columns: minmax(320px, 1.15fr) 1.6fr;
+}
+
+@media (max-width: 1024px) {
+  .split-layout-grid,
+  .command-centre-grid,
+  .cad-layout-grid {
+    grid-template-columns: 1fr !important;
+  }
+}
+
+@media (max-width: 768px) {
+  .app-layout,
+  .dashboard-layout {
+    width: 100%;
+  }
+  .main-wrapper,
+  .main-content {
+    width: 100%;
+    padding: 0;
+  }
+}
+

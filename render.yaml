@@ -19,3 +19,4 @@ services:
         value: "*"
       - key: SEED_DEMO_DATA
         value: "false"
+

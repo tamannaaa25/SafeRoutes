@@ -1,13 +1,9 @@
 import React, { useState, useMemo, useEffect, useCallback } from 'react';
 import Papa from 'papaparse';
 import Sidebar from './components/Sidebar';
-import HeaderActionBar from './components/HeaderActionBar';
-import StatCards from './components/StatCards';
-import ChartsSection from './components/ChartsSection';
-import SafetyInsightsSection from './components/SafetyInsightsSection';
-import BlackspotsSection from './components/BlackspotsSection';
-import AccidentTable from './components/AccidentTable';
-import DataQualitySection from './components/DataQualitySection';
+import AuthorityPortal from './components/AuthorityPortal';
+import CitizenPortal from './components/CitizenPortal';
+import AuthModal from './components/AuthModal';
 import DataValidationModal from './components/DataValidationModal';
 import { sampleAccidents } from './data/sampleAccidents';
 import { processCsvDataset, transformBackendRecordsToProcessed } from './utils/dataProcessing';
@@ -29,8 +25,70 @@ import {
   getWeatherAnalytics,
   uploadDatasetFile,
 } from './services/api';
+import { authService, DEMO_ACCOUNTS } from './services/authService';
+import { wsService } from './services/websocketService';
 
 export default function App() {
+  // SafeRoutes 2.0 Auth & Portal State
+  const [currentUser, setCurrentUser] = useState(() => authService.getUser());
+  const [currentPortal, setCurrentPortal] = useState(() => {
+    const user = authService.getUser();
+    return user?.role === 'citizen' ? 'citizen' : 'authority';
+  });
+  const [activeView, setActiveView] = useState('overview');
+  const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
+
+  // Initialize Real-Time WebSockets and manage authenticated session
+  useEffect(() => {
+    wsService.connect();
+
+    async function initAuthSession() {
+      const token = authService.getToken();
+      const user = authService.getUser();
+      if (!token || !user) {
+        // If not logged in, auto-login demo authority account
+        // so the session obtains a real backend-signed JWT token
+        try {
+          const authData = await authService.ensureDemoSession('authority');
+          setCurrentUser(authData.user);
+          setCurrentPortal('authority');
+        } catch (err) {
+          console.warn('[SafeRoutes] Initial demo auto-login failed:', err);
+          setCurrentUser(null);
+        }
+      } else {
+        setCurrentUser(user);
+        // Verify profile against /auth/me in background
+        authService.getProfile().then((refreshed) => {
+          if (refreshed) setCurrentUser(refreshed);
+        }).catch(() => {});
+      }
+    }
+
+    initAuthSession();
+
+    const handleAuthChange = (e) => {
+      const user = e.detail || authService.getUser();
+      setCurrentUser(user);
+      if (user) {
+        setCurrentPortal(user.role === 'citizen' ? 'citizen' : 'authority');
+      }
+    };
+    window.addEventListener('saferoutes:auth-change', handleAuthChange);
+
+    return () => {
+      wsService.disconnect();
+      window.removeEventListener('saferoutes:auth-change', handleAuthChange);
+    };
+  }, []);
+
+  const handleSelectPortal = (portal) => {
+    setCurrentPortal(portal);
+    if (portal === 'authority') setActiveView('overview');
+    else if (portal === 'citizen') setActiveView('sos');
+  };
+
+  // SafeRoutes 1.0 Analytics & Dataset State
   const [availableDatasets, setAvailableDatasets] = useState([]);
   const [selectedDatasetId, setSelectedDatasetId] = useState(null);
   const [processedDataset, setProcessedDataset] = useState(() => processCsvDataset(sampleAccidents));
@@ -59,6 +117,21 @@ export default function App() {
   const [backendOverview, setBackendOverview] = useState(null);
   const [backendSeverity, setBackendSeverity] = useState(null);
   const [backendWeather, setBackendWeather] = useState(null);
+
+  // Sync portal with user role upon login
+  const handleAuthSuccess = (user) => {
+    setCurrentUser(user);
+    if (user.role === 'citizen') {
+      setCurrentPortal('citizen');
+    } else {
+      setCurrentPortal('authority');
+    }
+  };
+
+  const handleLogout = () => {
+    authService.logout();
+    setCurrentUser(null);
+  };
 
   const accidents = useMemo(() => {
     return (processedDataset.processedRecords || [])
@@ -397,63 +470,65 @@ export default function App() {
   };
 
   return (
-    <div className="app-layout">
+    <div className="dashboard-layout app-layout">
+      {/* Sidebar with Role & Portal Switcher */}
       <Sidebar
-        activeNav={activeNav}
-        onNavSelect={setActiveNav}
         isOpen={isMobileSidebarOpen}
         onClose={() => setIsMobileSidebarOpen(false)}
-        currentSource={dataSource}
+        currentPortal={currentPortal}
+        onSelectPortal={handleSelectPortal}
+        activeView={activeView}
+        onSelectView={setActiveView}
+        currentUser={currentUser}
+        onOpenAuthModal={() => setIsAuthModalOpen(true)}
+        onLogout={handleLogout}
       />
 
-      <div className="main-wrapper">
-        <HeaderActionBar
-          availableDatasets={availableDatasets}
-          selectedDatasetId={selectedDatasetId}
-          onSelectDataset={handleSelectDataset}
-          severityFilter={severityFilter}
-          onSeverityFilterChange={setSeverityFilter}
-          onResetFilters={handleResetFilters}
-          onExportCSV={handleExportCSV}
-          onOpenMobileMenu={() => setIsMobileSidebarOpen(true)}
-          filteredCount={filteredAccidents.length}
-          totalCount={accidents.length}
-          currentSource={dataSource}
-          onInitiateValidation={handleInitiateValidation}
-          onResetSample={handleResetSample}
-        />
-
-        <main className="dashboard-content">
-          <StatCards stats={overviewStats} />
-
-          <ChartsSection
+      <main className="main-content main-wrapper">
+        {/* Dynamic SafeRoutes 2.0 Role-Based Portals */}
+        {currentPortal === 'authority' && (
+          <AuthorityPortal
+            currentUser={currentUser}
+            authorityView={activeView}
+            onSelectView={setActiveView}
+            availableDatasets={availableDatasets}
+            selectedDatasetId={selectedDatasetId}
+            onSelectDataset={handleSelectDataset}
+            severityFilter={severityFilter}
+            onSeverityFilterChange={setSeverityFilter}
+            onResetFilters={handleResetFilters}
+            onExportCSV={handleExportCSV}
+            filteredAccidents={filteredAccidents}
+            accidents={accidents}
+            dataSource={dataSource}
+            onInitiateValidation={handleInitiateValidation}
+            onResetSample={handleResetSample}
+            overviewStats={overviewStats}
             monthlyData={monthlyData}
             dayOfWeekData={dayOfWeekData}
-            weatherData={weatherData}
+            weatherChartData={weatherData}
             severityData={severityData}
-          />
-
-          <SafetyInsightsSection
-            insights={safetyInsights}
-            datasetId={selectedDatasetId}
-            severityFilter={severityFilter}
-          />
-
-          <BlackspotsSection accidents={filteredAccidents} />
-
-          <AccidentTable records={filteredAccidents} />
-
-          <DataQualitySection
-            qualityReport={processedDataset}
+            safetyInsights={safetyInsights}
+            processedDataset={processedDataset}
             onToggleRecordExclusion={handleToggleRecordExclusion}
             onBatchExcludeInvalid={handleBatchExcludeInvalid}
             onBatchRestoreAll={handleBatchRestoreAll}
             onBatchIncludeOnlyValid={handleBatchIncludeOnlyValid}
-            currentSource={dataSource}
+            onOpenMobileMenu={() => setIsMobileSidebarOpen(true)}
           />
-        </main>
-      </div>
+        )}
 
+        {currentPortal === 'citizen' && (
+          <CitizenPortal
+            currentUser={currentUser}
+            citizenView={activeView}
+            onSelectView={setActiveView}
+            onOpenMobileMenu={() => setIsMobileSidebarOpen(true)}
+          />
+        )}
+      </main>
+
+      {/* CSV Data Validation Modal */}
       {validationModal.isOpen && validationModal.result && (
         <DataValidationModal
           isOpen={validationModal.isOpen}
@@ -461,6 +536,15 @@ export default function App() {
           validationResult={validationModal.result}
           onClose={handleCloseValidationModal}
           onConfirmImport={handleConfirmImport}
+        />
+      )}
+
+      {/* Two-User Role Authentication & Fast Demo Login Modal */}
+      {isAuthModalOpen && (
+        <AuthModal
+          isOpen={isAuthModalOpen}
+          onClose={() => setIsAuthModalOpen(false)}
+          onAuthSuccess={handleAuthSuccess}
         />
       )}
     </div>

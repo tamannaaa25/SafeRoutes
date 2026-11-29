@@ -1,3 +1,5 @@
+import { authService } from './authService';
+
 // Resolve production API base URL from Vite environment variable or fallback to relative '/api'
 const rawApiBase = (import.meta.env?.VITE_API_BASE_URL || '/api').trim();
 const normalizeApiBase = (url) => {
@@ -11,11 +13,19 @@ const API_BASE = normalizeApiBase(rawApiBase);
 
 async function fetchJson(endpoint, options = {}) {
   try {
+    const headers = {
+      'Content-Type': 'application/json',
+      ...(options.headers || {}),
+    };
+    const token = authService.getToken();
+    if (token && !headers['Authorization']) {
+      const cleanToken = token.startsWith('Bearer ') ? token.slice(7).trim() : token.trim();
+      if (cleanToken && cleanToken !== 'undefined' && cleanToken !== 'null') {
+        headers['Authorization'] = `Bearer ${cleanToken}`;
+      }
+    }
     const res = await fetch(`${API_BASE}${endpoint}`, {
-      headers: {
-        'Content-Type': 'application/json',
-        ...(options.headers || {}),
-      },
+      headers,
       ...options,
     });
     if (!res.ok) {

@@ -395,3 +395,4 @@ if [ ${#REMAINING_ACTIONS[@]} -gt 0 ]; then
 fi
 
 echo -e "${CYAN}To re-verify at any time, run: ${BOLD}./deploy.sh${RESET}\n"
+
