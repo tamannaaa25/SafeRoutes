@@ -2154,7 +2154,7 @@ export default function AuthorityPortal({
                     </span>
                   </div>
                   <div style={{ fontSize: '11px', color: '#64748b' }}>
-                    Crashes: {item.crashes} • Fatalities: {item.fatalities} • Est. Cost: ₹{item.estimated_repair_cost.toLocaleString()}
+                    Crashes: {item.crashes} • Fatalities: {item.fatalities} • Est. Cost: ₹{item.estimated_repair_cost?.toLocaleString()}
                   </div>
                   <div style={{ fontSize: '11px', color: '#2563eb', marginTop: '4px', fontWeight: 500 }}>
                     Intervention: {item.recommended_action}
