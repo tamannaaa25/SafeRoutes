@@ -254,3 +254,32 @@ export const authorityApi = {
     return request(`/authority/accident-heatmap?limit=${limit}`);
   }
 };
+
+// -----------------------------------------------------------------------------
+// AI DECISION SUPPORT & RECOMMENDATIONS API
+// -----------------------------------------------------------------------------
+export const aiApi = {
+  getInsights(datasetId = null, severityFilter = 'All', regenerate = false) {
+    return request('/ai/insights', {
+      method: 'POST',
+      body: JSON.stringify({
+        dataset_id: datasetId ? Number(datasetId) : null,
+        severity_filter: severityFilter,
+        include_recommendations: true,
+        regenerate: !!regenerate
+      })
+    });
+  },
+
+  regenerate(datasetId = null, severityFilter = 'All') {
+    return request('/ai/regenerate', {
+      method: 'POST',
+      body: JSON.stringify({
+        dataset_id: datasetId ? Number(datasetId) : null,
+        severity_filter: severityFilter,
+        include_recommendations: true,
+        regenerate: true
+      })
+    });
+  }
+};

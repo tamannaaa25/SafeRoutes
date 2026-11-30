@@ -77,6 +77,16 @@ async def startup_event():
     except Exception as e:
         print(f"Warning: Database auto-migration skipped or failed: {e}")
 
+    # Ensure demo accounts and standard SafeRoutes 2.0 tables are initialized
+    try:
+        try:
+            from migrate_v2 import migrate_and_seed_v2
+        except ImportError:
+            from backend.migrate_v2 import migrate_and_seed_v2
+        migrate_and_seed_v2()
+    except Exception as e:
+        print(f"Note: Safe demo accounts migration check: {e}")
+
     # Seed demonstration data ONLY if explicitly enabled via environment variable
     if os.getenv("SEED_DEMO_DATA", "").lower() in ("true", "1", "yes"):
         try:

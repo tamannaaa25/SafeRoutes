@@ -2114,49 +2114,52 @@ export default function AuthorityPortal({
           VIEW 8: AI RECOMMENDATIONS & PRIORITY SCORING
           ===================================================================== */}
       {authorityView === 'ai_insights' && (
-        <div className="split-layout-grid">
-          {/* Gemini AI Interventions */}
-          <div style={{ background: '#ffffff', borderRadius: '8px', padding: '20px', border: '1px solid #e2e8f0' }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '14px' }}>
-              <Sparkles size={18} color="#2563eb" />
-              <h2 style={{ fontSize: '1.05rem', fontWeight: 700, color: '#0f172a', margin: 0 }}>
-                Gemini AI Safety & Engineering Recommendations
-              </h2>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
+          {/* Complete AI Decision Support & Safety Recommendations Module */}
+          <SafetyInsightsSection
+            insights={safetyInsights}
+            datasetId={selectedDatasetId}
+            severityFilter={severityFilter}
+          />
+
+          {/* AI Predictive Road Maintenance Priority Matrix */}
+          <div style={{ background: '#ffffff', borderRadius: '8px', padding: '20px', border: '1px solid #e2e8f0', boxShadow: '0 1px 3px rgba(0,0,0,0.03)' }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '14px' }}>
+              <div>
+                <h3 style={{ fontSize: '1rem', fontWeight: 700, color: '#0f172a', margin: 0 }}>
+                  Predictive Road Maintenance Priority Matrix
+                </h3>
+                <p style={{ margin: '2px 0 0 0', fontSize: '12px', color: '#64748b' }}>
+                  Cross-referenced infrastructure repair priorities computed from collision volume, fatalities, and pavement distress reports.
+                </p>
+              </div>
+              <span style={{ fontSize: '11px', fontWeight: 700, background: '#eff6ff', color: '#2563eb', padding: '3px 8px', borderRadius: '12px', border: '1px solid #bfdbfe' }}>
+                Engineering Priority Ranking
+              </span>
             </div>
 
-            <SafetyInsightsSection
-              insights={safetyInsights}
-              datasetId={selectedDatasetId}
-              severityFilter={severityFilter}
-            />
-          </div>
-
-          {/* AI Road Maintenance Priority Matrix */}
-          <div style={{ background: '#ffffff', borderRadius: '8px', padding: '20px', border: '1px solid #e2e8f0' }}>
-            <h3 style={{ fontSize: '0.95rem', fontWeight: 700, color: '#0f172a', margin: '0 0 12px 0' }}>
-              Predictive Road Maintenance Priority Matrix
-            </h3>
-
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(320px, 1fr))', gap: '12px' }}>
               {budgetData?.ai_maintenance_priorities?.map((item) => (
-                <div key={item.location} style={{ background: '#f8fafc', padding: '12px', borderRadius: '6px', border: '1px solid #e2e8f0' }}>
-                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '4px' }}>
-                    <strong style={{ fontSize: '12px', color: '#0f172a' }}>{item.location}</strong>
+                <div key={item.location} style={{ background: '#f8fafc', padding: '14px', borderRadius: '6px', border: '1px solid #e2e8f0', display: 'flex', flexDirection: 'column', gap: '6px' }}>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                    <strong style={{ fontSize: '13px', color: '#0f172a' }}>{item.location}</strong>
                     <span style={{
                       fontSize: '10px',
                       fontWeight: 700,
-                      padding: '2px 6px',
-                      borderRadius: '3px',
+                      padding: '2px 7px',
+                      borderRadius: '4px',
                       background: item.priority_level === 'Critical' ? '#fee2e2' : '#fef3c7',
-                      color: item.priority_level === 'Critical' ? '#dc2626' : '#d97706'
+                      color: item.priority_level === 'Critical' ? '#dc2626' : '#d97706',
+                      border: item.priority_level === 'Critical' ? '1px solid #fca5a5' : '1px solid #fcd34d'
                     }}>
-                      Score {item.priority_score}
+                      Priority Score: {item.priority_score}
                     </span>
                   </div>
-                  <div style={{ fontSize: '11px', color: '#64748b' }}>
-                    Crashes: {item.crashes} • Fatalities: {item.fatalities} • Est. Cost: ₹{item.estimated_repair_cost?.toLocaleString()}
+                  <div style={{ fontSize: '11.5px', color: '#64748b' }}>
+                    Crashes: <strong>{item.crashes}</strong> • Fatalities: <strong>{item.fatalities}</strong> • Est. Cost: <strong>₹{item.estimated_repair_cost?.toLocaleString() || 0}</strong>
                   </div>
-                  <div style={{ fontSize: '11px', color: '#2563eb', marginTop: '4px', fontWeight: 500 }}>
+                  </div>
+                  <div style={{ fontSize: '12px', color: '#2563eb', fontWeight: 600, background: 'rgba(37, 99, 235, 0.05)', padding: '6px 10px', borderRadius: '4px', marginTop: '2px' }}>
                     Intervention: {item.recommended_action}
                   </div>
                 </div>

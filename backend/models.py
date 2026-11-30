@@ -81,10 +81,17 @@ class InvestigationRecommendation(Base):
 
     id = Column(Integer, primary_key=True, index=True)
     dataset_id = Column(Integer, ForeignKey("datasets.id", ondelete="SET NULL"), nullable=True, index=True)
+    title = Column(String(255), nullable=True)
     location = Column(String(255), nullable=False)
+    problem = Column(Text, nullable=True)
     recommendation = Column(Text, nullable=False)
+    intervention = Column(Text, nullable=True)
+    expected_outcome = Column(Text, nullable=True)
+    reason = Column(Text, nullable=True)
     priority = Column(String(50), nullable=False)
     evidence = Column(Text, nullable=True)
+    source = Column(String(100), default="Gemini AI Generated")
+    related_metrics_json = Column(Text, nullable=True)
     status = Column(String(50), default="ACTIVE")
     created_at = Column(DateTime, default=datetime.utcnow)
 

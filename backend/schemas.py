@@ -110,6 +110,8 @@ class AIInsightsRequest(BaseModel):
     dataset_id: Optional[int] = None
     severity_filter: Optional[str] = "All"
     include_recommendations: Optional[bool] = True
+    regenerate: Optional[bool] = False
+    force_fallback: Optional[bool] = False
 
 class AIInsightResponse(BaseModel):
     success: bool = True
@@ -118,6 +120,9 @@ class AIInsightResponse(BaseModel):
     source: str
     model_name: str
     executive_summary: str
+    total_recommendations: int = 0
+    critical_count: int = 0
+    high_count: int = 0
     recommendations: Optional[List[Dict[str, Any]]] = []
     key_observations: Optional[List[str]] = []
     high_risk_corridors_analysis: Optional[str] = ""

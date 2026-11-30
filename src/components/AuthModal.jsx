@@ -129,6 +129,7 @@ export default function AuthModal({ isOpen, onClose, onAuthSuccess }) {
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px' }}>
             <button
               type="button"
+              disabled={loading}
               onClick={() => handleQuickDemoLogin('authority')}
               style={{
                 background: '#ffffff',
@@ -136,7 +137,8 @@ export default function AuthModal({ isOpen, onClose, onAuthSuccess }) {
                 borderRadius: '6px',
                 padding: '10px 8px',
                 textAlign: 'center',
-                cursor: 'pointer',
+                cursor: loading ? 'not-allowed' : 'pointer',
+                opacity: loading ? 0.7 : 1,
                 display: 'flex',
                 flexDirection: 'column',
                 alignItems: 'center',
@@ -150,6 +152,7 @@ export default function AuthModal({ isOpen, onClose, onAuthSuccess }) {
 
             <button
               type="button"
+              disabled={loading}
               onClick={() => handleQuickDemoLogin('citizen')}
               style={{
                 background: '#ffffff',
@@ -157,7 +160,8 @@ export default function AuthModal({ isOpen, onClose, onAuthSuccess }) {
                 borderRadius: '6px',
                 padding: '10px 8px',
                 textAlign: 'center',
-                cursor: 'pointer',
+                cursor: loading ? 'not-allowed' : 'pointer',
+                opacity: loading ? 0.7 : 1,
                 display: 'flex',
                 flexDirection: 'column',
                 alignItems: 'center',
